@@ -6,6 +6,12 @@ A portfolio project by **Raj Rathi** focused on LLM evaluation, alignment workfl
 
 > This is a working evaluation and RLHF-data pipeline with a lightweight reward-model baseline, not a trained production LLM or a full PPO/DPO fine-tuning system.
 
+## Live dashboard screenshot
+
+![EvalStudio pairwise review workspace](docs/screenshots/dashboard.png)
+
+*Actual Chromium screenshot captured by the passing [GitHub Actions run](https://github.com/Raj-rathi-max/llm-evaluation-rlhf/actions/runs/50622013311) using the local demo, not a mockup. The initial feedback store is empty by design.*
+
 ## Features
 
 | Component | Implementation |

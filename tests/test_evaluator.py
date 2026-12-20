@@ -1,5 +1,5 @@
 import unittest
-from evalstudio.evaluator import load_cases, lexical_scores, check_rule, evaluate_pair, evaluate_response, benchmark
+from evalstudio.evaluator import tokens, load_cases, lexical_scores, check_rule, evaluate_pair, evaluate_response, benchmark
 
 class EvaluatorTests(unittest.TestCase):
     @classmethod
@@ -28,6 +28,7 @@ class EvaluatorTests(unittest.TestCase):
         self.assertEqual(lexical_scores("hello world", "hello world")["cosine"], 1)
 
     def test_hindi_overlap(self):
+        self.assertEqual(tokens("बैठक कल है।"), ["बैठक", "कल", "है"])
         self.assertEqual(lexical_scores("बैठक कल है।", "बैठक कल है।")["f1"], 1)
 
     def test_json_strict(self):

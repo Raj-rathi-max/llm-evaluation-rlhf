@@ -59,7 +59,7 @@ class ApiTests(TestCase):
         self.assertEqual(item["rejected"],"edited A")
 
     def test_bad_feedback(self):
-        for change in ({"preference":"C","confidence":3},{"preference":"A","confidence":6},{"preference":"A","confidence":3,"response_a":""}):
+        for change in ({"preference":"C","confidence":3},{"preference":"A","confidence":6},{"preference":"A","confidence":3,"response_a":""},{"preference":"A","confidence":3,"response_a":"  "}):
             self.assertEqual(self.client.post("/api/cases/EV-001/feedback",json={**self.pair,**change}).status_code,422)
 
     def test_unconfigured_judge(self):

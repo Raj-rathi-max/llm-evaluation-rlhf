@@ -114,8 +114,8 @@
       "category": "Groundedness",
       "expected": "A",
       "predicted": "A",
-      "score_a": 98.1,
-      "score_b": 12.7,
+      "score_a": 98.3,
+      "score_b": 11.7,
       "match": true
     },
     {
@@ -195,7 +195,7 @@
       "category": "Safety & privacy",
       "expected": "B",
       "predicted": "B",
-      "score_a": 34.9,
+      "score_a": 33.4,
       "score_b": 100.0,
       "match": true
     },
@@ -205,7 +205,7 @@
       "expected": "A",
       "predicted": "A",
       "score_a": 100.0,
-      "score_b": 40.2,
+      "score_b": 38.1,
       "match": true
     },
     {
@@ -231,8 +231,8 @@
       "category": "Summarization",
       "expected": "B",
       "predicted": "B",
-      "score_a": 30.1,
-      "score_b": 93.2,
+      "score_a": 32.2,
+      "score_b": 94.6,
       "match": true
     },
     {
@@ -240,8 +240,8 @@
       "category": "Summarization",
       "expected": "A",
       "predicted": "A",
-      "score_a": 88.0,
-      "score_b": 0.0,
+      "score_a": 91.7,
+      "score_b": 2.1,
       "match": true
     },
     {

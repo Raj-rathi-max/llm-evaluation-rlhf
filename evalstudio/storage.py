@@ -1,4 +1,5 @@
 """Local SQLite feedback store and preference dataset export."""
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -17,10 +18,15 @@ class FeedbackStore:
                 CHECK(confidence BETWEEN 1 AND 5), notes TEXT NOT NULL, created_at TEXT NOT NULL,
                 score_a REAL NOT NULL, score_b REAL NOT NULL, blind INTEGER NOT NULL)""")
 
+    @contextmanager
     def connect(self):
         db = sqlite3.connect(self.path, timeout=10)
         db.row_factory = sqlite3.Row
-        return db
+        try:
+            with db:
+                yield db
+        finally:
+            db.close()
 
     def save(self, case, payload, evaluated):
         with self.connect() as db:

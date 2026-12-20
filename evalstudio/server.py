@@ -5,7 +5,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from .evaluator import ROOT, load_cases, evaluate_pair, benchmark
 from .storage import FeedbackStore
 from .judge import configured, judge_pair
@@ -13,6 +13,13 @@ from .judge import configured, judge_pair
 class Pair(BaseModel):
     response_a: str = Field(min_length=1, max_length=20000)
     response_b: str = Field(min_length=1, max_length=20000)
+
+    @field_validator("response_a", "response_b")
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError("Candidate response cannot be blank")
+        return value
 
 class Feedback(Pair):
     preference: Literal["A", "B", "tie", "skip"]

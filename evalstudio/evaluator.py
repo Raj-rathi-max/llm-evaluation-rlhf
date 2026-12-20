@@ -6,14 +6,22 @@ from collections import Counter
 from math import sqrt
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TOKEN = re.compile(r"[^\W_]+(?:[.'’-][^\W_]+)*", re.UNICODE)
-
-
 def tokens(text):
-    return TOKEN.findall(text.casefold())
+    """Unicode words with combining marks retained (e.g. Hindi matras)."""
+    words, current = [], []
+    for char in unicodedata.normalize("NFC", text).casefold():
+        if unicodedata.category(char)[0] in {"L", "N", "M"}:
+            current.append(char)
+        elif current:
+            words.append("".join(current))
+            current = []
+    if current:
+        words.append("".join(current))
+    return words
 
 
 def lexical_scores(answer, reference):
@@ -49,7 +57,7 @@ def check_rule(response, rule):
         passed = re.fullmatch(target, response.strip(), re.IGNORECASE | re.DOTALL) is not None
     elif kind == "json_equals":
         try:
-            passed = json.loads(response) == target
+            passed = json.dumps(json.loads(response), sort_keys=True, ensure_ascii=False) == json.dumps(target, sort_keys=True, ensure_ascii=False)
         except (ValueError, TypeError):
             passed = False
     elif kind == "max_words":

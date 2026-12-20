@@ -122,6 +122,16 @@ Weighted rule pass rate (75%), multiset token F1 (15%) and term-frequency cosine
 
 See [architecture & scoring details](docs/ARCHITECTURE.md).
 
+## Public portfolio demo on Render
+
+The repository includes a free-tier Render Blueprint (`render.yaml`). Deploy as a Python web service from the main GitHub branch, with the provided build/start command and `EVAL_DEMO_MODE=1`, no API keys. Render will allocate an HTTPS URL. In public demo mode, external LLM judging and server-side feedback storage are disabled; feedback and JSONL exports operate in the current browser tab, limited to 50 reviews. The local version still supports SQLite and optional API judging. Synthetic cases only: do not submit sensitive data.
+
+To test public demo locally:
+
+```bash
+EVAL_DEMO_MODE=1 python -m evalstudio.server
+```
+
 ## Security and limitations
 
 Run as a trusted local single-user demo. No authentication or multi-tenant isolation. Never upload confidential employer data or secrets. Use synthetic fixtures by default. Only the model API judge sends prompt/response content externally, upon request; server keys remain in environment variables. No claim of production reliability, externally verified factual accuracy, or completed LLM fine-tuning.

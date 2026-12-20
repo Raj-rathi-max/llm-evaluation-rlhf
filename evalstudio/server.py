@@ -2,8 +2,8 @@
 import os
 from pathlib import Path
 from typing import Literal
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, Response
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, Response, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 from .evaluator import ROOT, load_cases, evaluate_pair, benchmark
@@ -27,11 +27,35 @@ class Feedback(Pair):
     notes: str = Field(default="", max_length=4000)
     blind: bool = False
 
-def create_app(db_path=None):
+def create_app(db_path=None, demo_mode=None):
+    demo_mode = (os.getenv('EVAL_DEMO_MODE', '') == '1') if demo_mode is None else demo_mode
     app = FastAPI(title="EvalStudio", version="1.0.0", description="Local LLM comparison and preference data lab")
     cases = load_cases()
     lookup = {c["id"]: c for c in cases}
-    store = FeedbackStore(db_path or os.getenv("EVAL_DB_PATH", str(ROOT / "runtime/feedback.sqlite3")))
+    store = None if demo_mode else FeedbackStore(db_path or os.getenv("EVAL_DB_PATH", str(ROOT / "runtime/feedback.sqlite3")))
+    fixture_report = benchmark(cases)
+
+    def api_judge_enabled():
+        return not demo_mode and configured()
+
+    def feedback_stats():
+        return store.stats() if store else {"total": 0, "reviewed_cases": 0,
+                                            "counts": {"A": 0, "B": 0, "tie": 0, "skip": 0}, "exportable": 0}
+
+    @app.middleware("http")
+    async def public_demo_headers(request: Request, call_next):
+        if demo_mode:
+            length = request.headers.get("content-length")
+            if length and (not length.isdecimal() or int(length) > 256000):
+                return JSONResponse({"detail": "Request body too large."}, status_code=413)
+        response = await call_next(request)
+        if demo_mode:
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["X-Frame-Options"] = "DENY"
+            response.headers["Referrer-Policy"] = "no-referrer"
+            if request.url.path.startswith("/api/"):
+                response.headers["Cache-Control"] = "no-store"
+        return response
     app.mount("/static", StaticFiles(directory=ROOT / "web"), name="static")
 
     def get_case(case_id):
@@ -45,7 +69,7 @@ def create_app(db_path=None):
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "cases": len(cases), "api_judge_enabled": configured()}
+        return {"status": "ok", "cases": len(cases), "api_judge_enabled": api_judge_enabled(), "demo_mode": demo_mode}
 
     @app.get("/api/cases")
     def list_cases():
@@ -62,6 +86,8 @@ def create_app(db_path=None):
     @app.post("/api/cases/{case_id}/judge")
     def judge(case_id: str, pair: Pair):
         case = get_case(case_id)
+        if demo_mode:
+            raise HTTPException(403, "External LLM judging is disabled in the public demo.")
         try:
             return judge_pair(case, pair.response_a, pair.response_b)
         except RuntimeError as exc:
@@ -70,19 +96,23 @@ def create_app(db_path=None):
     @app.post("/api/cases/{case_id}/feedback", status_code=201)
     def feedback(case_id: str, item: Feedback):
         case = get_case(case_id)
+        if demo_mode:
+            raise HTTPException(403, "Public demo feedback is stored only in the browser tab.")
         result = evaluate_pair(case, item.response_a, item.response_b)
         return {"id": store.save(case, item, result), "stats": store.stats()}
 
     @app.get("/api/feedback")
     def feedback_list():
-        return store.list()
+        return store.list() if store else []
 
     @app.get("/api/stats")
     def stats():
-        return {**store.stats(), "benchmark": benchmark(cases), "api_judge_enabled": configured()}
+        return {**feedback_stats(), "benchmark": fixture_report, "api_judge_enabled": api_judge_enabled(), "demo_mode": demo_mode}
 
     @app.get("/api/export/{kind}")
     def export(kind: Literal["preferences", "audit"]):
+        if demo_mode:
+            raise HTTPException(403, "Export your tab-local feedback using the dashboard.")
         return Response(store.export(kind), media_type="application/x-ndjson",
                         headers={"Content-Disposition": f'attachment; filename="{kind}.jsonl"'})
     return app

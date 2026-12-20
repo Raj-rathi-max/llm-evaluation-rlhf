@@ -1,6 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const state = {cases:[], current:null, stats:null, reviews:[], pref:null, blind:false, swapped:false, result:null, seq:0, evaluationSeq:0, view:"review", busy:false};
+const state = {cases:[], current:null, stats:null, reviews:[], pref:null, blind:false, swapped:false, result:null, seq:0, evaluationSeq:0, view:"review", busy:false, demoReviews:[]};
 const el = (tag, text, className) => {const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(className)e.className=className; return e;};
 function clear(node){node.replaceChildren();}
 function toast(message){$("toast").textContent=message;$("toast").hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("toast").hidden=true,4500);}
@@ -24,10 +24,23 @@ function setStats(s){
   $("progressText").textContent=s.reviewed_cases+" / "+total+" cases reviewed";
   $("modeLabel").textContent=s.api_judge_enabled?"API judge ready":"Offline ready";$("sidebarMode").textContent=s.api_judge_enabled?"Optional API enabled":"Local evaluation";
   $("judgeStatus").textContent=s.api_judge_enabled?"Configured":"Offline";
+  $("demoNotice").hidden=!s.demo_mode;
+  if(s.demo_mode){$("modeLabel").textContent="Public demo";$("sidebarMode").textContent="Browser-only feedback";$("judgeStatus").textContent="Disabled";}
   $("runJudge").disabled=!s.api_judge_enabled||state.blind;
-  $("judgeHelp").textContent=s.api_judge_enabled?"Send the current candidates to your configured judge only when requested. Provider fees and data policies may apply.":"Set LLM_API_KEY and LLM_MODEL on the server to enable judging. No external requests run by default.";
+  $("judgeHelp").textContent=s.demo_mode?"Disabled in the public demo. Run the local version to configure an external judge.":s.api_judge_enabled?"Send the current candidates to your configured judge only when requested. Provider fees and data policies may apply.":"Set LLM_API_KEY and LLM_MODEL on the server to enable judging. No external requests run by default.";
 }
-async function refresh(){const [s,r]=await Promise.all([api("/api/stats"),api("/api/feedback")]);state.reviews=r;setStats(s);renderQueue();renderBenchmark();renderHistory();}
+const DEMO_KEY = "evalstudio.demo.reviews.v1";
+function readDemoReviews(){
+  try{const data=sessionStorage.getItem(DEMO_KEY);if(data!==null){const parsed=JSON.parse(data);if(Array.isArray(parsed))state.demoReviews=parsed.slice(0,50);}}catch{}
+  return state.demoReviews;
+}
+function storeDemoReviews(rows){state.demoReviews=rows;try{sessionStorage.setItem(DEMO_KEY,JSON.stringify(rows));}catch{toast("Browser storage is unavailable; export before refreshing.");}}
+function demoStats(s,rows){
+  const counts={A:0,B:0,tie:0,skip:0};
+  rows.forEach(r=>{if(Object.hasOwn(counts,r.preference))counts[r.preference]++});
+  return {...s,total:rows.length,reviewed_cases:new Set(rows.filter(r=>r.preference!=="skip").map(r=>r.case_id)).size,counts,exportable:counts.A+counts.B};
+}
+async function refresh(){const [s,r]=await Promise.all([api("/api/stats"),api("/api/feedback")]);state.reviews=s.demo_mode?readDemoReviews():r;setStats(s.demo_mode?demoStats(s,state.reviews):s);renderQueue();renderBenchmark();renderHistory();}
 function renderQueue(){
   const q=$("searchCases").value.trim().toLowerCase(),cat=$("categoryFilter").value;
   const completed=new Set(state.reviews.filter(r=>r.preference!=="skip").map(r=>r.case_id));
@@ -88,9 +101,21 @@ async function save(){
   if(!p.response_a.trim()||!p.response_b.trim()){toast("Both candidate responses are required.");return;}
   state.busy=true;selectPref(state.pref);$("saveStatus").textContent="Saving…";
   try{
-    const saved=await api("/api/cases/"+id+"/feedback",{method:"POST",body:JSON.stringify({...p,preference:state.pref,confidence:Number($("confidence").value),notes:$("notes").value,blind:state.blind})});
+    const item={...p,preference:state.pref,confidence:Number($("confidence").value),notes:$("notes").value,blind:state.blind};
+    let saved;
+    if(state.stats?.demo_mode){
+      const rows=readDemoReviews();
+      if(rows.length>=50)throw new Error("Demo limit: 50 reviews per tab. Export your dataset before starting a new tab.");
+      const prompt=state.current.prompt;
+      const result=await api("/api/cases/"+id+"/evaluate",{method:"POST",body:JSON.stringify(p)});
+      // No human notes, preference or feedback record are transmitted to the server.
+      const row={id:Date.now(),case_id:id,prompt,...item,created_at:new Date().toISOString(),score_a:result.a.score,score_b:result.b.score};
+      storeDemoReviews([row,...rows]);saved={id:rows.length+1};
+    }else{
+      saved=await api("/api/cases/"+id+"/feedback",{method:"POST",body:JSON.stringify(item)});
+    }
     if(seq===state.seq){$("saveStatus").textContent="Saved review #"+saved.id;selectPref(null);$("notes").value="";}
-    await refresh();toast("Preference saved to local feedback store.");
+    await refresh();toast(state.stats?.demo_mode?"Preference saved in this browser tab.":"Preference saved to local feedback store.");
   }catch(e){$("saveStatus").textContent="Not saved";toast(e.message);}
   finally{state.busy=false;$("saveFeedback").disabled=!state.pref;}
 }
@@ -113,7 +138,13 @@ function renderHistory(){
   clear($("historyRows"));$("emptyHistory").hidden=state.reviews.length!==0;
   state.reviews.forEach(r=>{const tr=el("tr");[r.id,r.case_id,r.preference,r.confidence+"/5",r.notes||"—",new Date(r.created_at).toLocaleString()].forEach(x=>tr.append(el("td",String(x))));$("historyRows").append(tr);});
 }
-function download(kind){window.location.assign("/api/export/"+kind);}
+function download(kind){
+  if(!state.stats?.demo_mode){window.location.assign("/api/export/"+kind);return;}
+  let rows=readDemoReviews();
+  if(kind==="preferences")rows=rows.filter(r=>["A","B"].includes(r.preference)).map(r=>({prompt:r.prompt,chosen:r.preference==="A"?r.response_a:r.response_b,rejected:r.preference==="A"?r.response_b:r.response_a,metadata:{case_id:r.case_id,feedback_id:r.id,confidence:r.confidence,source:"human_review"}}));
+  const blob=new Blob([rows.map(r=>JSON.stringify(r)+"\n").join("")],{type:"application/x-ndjson"}),url=URL.createObjectURL(blob),a=el("a");
+  a.href=url;a.download=kind+".jsonl";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 document.querySelectorAll("[data-pref]").forEach(b=>b.addEventListener("click",()=>selectPref(b.dataset.pref)));
 $("searchCases").addEventListener("input",renderQueue);$("categoryFilter").addEventListener("change",renderQueue);

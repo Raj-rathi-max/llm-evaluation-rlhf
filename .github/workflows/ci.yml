@@ -20,6 +20,9 @@ jobs:
       - run: python tests/browser_smoke.py
         env:
           EVAL_SCREENSHOT_DIR: artifacts/screenshots
+      - run: python tests/browser_smoke.py --demo
+        env:
+          EVAL_SCREENSHOT_DIR: artifacts/screenshots
       - uses: actions/upload-artifact@v4
         with:
           name: benchmark

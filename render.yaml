@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: evalstudio-raj
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn evalstudio.server:create_app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: EVAL_DEMO_MODE
+        value: "1"
+      - key: PYTHON_VERSION
+        value: 3.12.12

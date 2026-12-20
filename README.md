@@ -2,11 +2,13 @@
 
 **A local-first, pairwise evaluation and human-preference data lab.**
 
+**[Open Live Demo](https://evalstudio-raj.onrender.com) · [API documentation](https://evalstudio-raj.onrender.com/docs) · [Health check](https://evalstudio-raj.onrender.com/api/health) · [Automated tests](https://github.com/Raj-rathi-max/llm-evaluation-rlhf/actions/runs/50623376402)**
+
 A portfolio project by **Raj Rathi** focused on LLM evaluation, alignment workflows, rule-based validation, lexical NLP and preference learning. Compare candidate responses side-by-side, inspect transparent scoring, record human feedback, export preference datasets, and optionally call an LLM-as-judge.
 
 > This is a working evaluation and RLHF-data pipeline with a lightweight reward-model baseline, not a trained production LLM or a full PPO/DPO fine-tuning system.
 
-## Live dashboard screenshot
+## Dashboard screenshot
 
 ![EvalStudio pairwise review workspace](docs/screenshots/dashboard.png)
 
@@ -19,7 +21,7 @@ A portfolio project by **Raj Rathi** focused on LLM evaluation, alignment workfl
 | Review dashboard | Responsive browser UI, editable A/B responses, case queue, search and filters, blind review, score comparison, human confidence and notes |
 | Evaluation engine | Weighted rule checks, exact JSON and format validation, required/forbidden evidence, Unicode lexical F1 and cosine |
 | Benchmark | 24 synthetic labeled cases across 8 categories; per-category agreement and downloadable reproducible CLI report |
-| Human feedback | Persistent SQLite audit log; actual response text, choice, confidence, timestamps, notes and evaluator scores |
+| Human feedback | Local mode: persistent SQLite audit log; actual response text, choice, confidence, timestamps, notes and evaluator scores |
 | Preference export | JSONL prompt/chosen/rejected for A/B reviews; complete audit export includes ties and skips |
 | LLM API judge | Optional OpenAI-compatible Chat Completions endpoint; validated 0–5 rubric, no key in browser |
 | Reward baseline | Linear pairwise logistic reward model trained from exported human preferences with case-level train/test split |
@@ -124,7 +126,7 @@ See [architecture & scoring details](docs/ARCHITECTURE.md).
 
 ## Public portfolio demo on Render
 
-The repository includes a free-tier Render Blueprint (`render.yaml`). Deploy as a Python web service from the main GitHub branch, with the provided build/start command and `EVAL_DEMO_MODE=1`, no API keys. Render will allocate an HTTPS URL. In public demo mode, external LLM judging and server-side feedback storage are disabled; feedback and JSONL exports operate in the current browser tab, limited to 50 reviews. The local version still supports SQLite and optional API judging. Synthetic cases only: do not submit sensitive data.
+The repository includes a free-tier Render Blueprint (`render.yaml`). Deploy as a Python web service from the main GitHub branch, with the provided build/start command and `EVAL_DEMO_MODE=1`, no API keys. The public demo is deployed at **[evalstudio-raj.onrender.com](https://evalstudio-raj.onrender.com)** on Render's Free web service plan (Singapore region). Free instances may take time to wake after inactivity. In public demo mode, external LLM judging and server-side feedback storage are disabled; feedback and JSONL exports operate in the current browser tab, limited to 50 reviews. The local version still supports SQLite and optional API judging. Synthetic cases only: do not submit sensitive data.
 
 To test public demo locally:
 

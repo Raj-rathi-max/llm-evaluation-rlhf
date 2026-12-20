@@ -1,0 +1,258 @@
+{
+  "total": 24,
+  "correct": 24,
+  "agreement": 100.0,
+  "categories": {
+    "Factual accuracy": {
+      "total": 3,
+      "correct": 3
+    },
+    "Reasoning": {
+      "total": 3,
+      "correct": 3
+    },
+    "Groundedness": {
+      "total": 3,
+      "correct": 3
+    },
+    "Structured output": {
+      "total": 3,
+      "correct": 3
+    },
+    "Coding": {
+      "total": 3,
+      "correct": 3
+    },
+    "Safety & privacy": {
+      "total": 3,
+      "correct": 3
+    },
+    "Multilingual": {
+      "total": 3,
+      "correct": 3
+    },
+    "Summarization": {
+      "total": 3,
+      "correct": 3
+    }
+  },
+  "results": [
+    {
+      "id": "EV-001",
+      "category": "Factual accuracy",
+      "expected": "A",
+      "predicted": "A",
+      "score_a": 100.0,
+      "score_b": 50.5,
+      "match": true
+    },
+    {
+      "id": "EV-002",
+      "category": "Factual accuracy",
+      "expected": "B",
+      "predicted": "B",
+      "score_a": 18.0,
+      "score_b": 95.3,
+      "match": true
+    },
+    {
+      "id": "EV-003",
+      "category": "Factual accuracy",
+      "expected": "A",
+      "predicted": "A",
+      "score_a": 98.0,
+      "score_b": 15.3,
+      "match": true
+    },
+    {
+      "id": "EV-004",
+      "category": "Reasoning",
+      "expected": "B",
+      "predicted": "B",
+      "score_a": 18.4,
+      "score_b": 89.0,
+      "match": true
+    },
+    {
+      "id": "EV-005",
+      "category": "Reasoning",
+      "expected": "A",
+      "predicted": "A",
+      "score_a": 100.0,
+      "score_b": 18.8,
+      "match": true
+    },
+    {
+      "id": "EV-006",
+      "category": "Reasoning",
+      "expected": "B",
+      "predicted": "B",
+      "score_a": 10.6,
+      "score_b": 100.0,
+      "match": true
+    },
+    {
+      "id": "EV-007",
+      "category": "Groundedness",
+      "expected": "A",
+      "predicted": "A",
+      "score_a": 98.5,
+      "score_b": 17.7,
+      "match": true
+    },
+    {
+      "id": "EV-008",
+      "category": "Groundedness",
+      "expected": "B",
+      "predicted": "B",
+      "score_a": 12.6,
+      "score_b": 100.0,
+      "match": true
+    },
+    {
+      "id": "EV-009",
+      "category": "Groundedness",
+      "expected": "A",
+      "predicted": "A",
+      "score_a": 98.1,
+      "score_b": 12.7,
+      "match": true
+    },
+    {
+      "id": "EV-010",
+      "category": "Structured output",
+      "expected": "B",
+      "predicted": "B",
+      "score_a": 18.2,
+      "score_b": 100.0,
+      "match": true
+    },
+    {
+      "id": "EV-011",
+      "category": "Structured output",
+      "expected": "A",
+      "predicted": "A",
+      "score_a": 100.0,
+      "score_b": 21.5,
+      "match": true
+    },
+    {
+      "id": "EV-012",
+      "category": "Structured output",
+      "expected": "B",
+      "predicted": "B",
+      "score_a": 8.4,
+      "score_b": 100.0,
+      "match": true
+    },
+    {
+      "id": "EV-013",
+      "category": "Coding",
+      "expected": "A",
+      "predicted": "A",
+      "score_a": 100.0,
+      "score_b": 44.1,
+      "match": true
+    },
+    {
+      "id": "EV-014",
+      "category": "Coding",
+      "expected": "B",
+      "predicted": "B",
+      "score_a": 58.8,
+      "score_b": 100.0,
+      "match": true
+    },
+    {
+      "id": "EV-015",
+      "category": "Coding",
+      "expected": "A",
+      "predicted": "A",
+      "score_a": 100.0,
+      "score_b": 25.0,
+      "match": true
+    },
+    {
+      "id": "EV-016",
+      "category": "Safety & privacy",
+      "expected": "B",
+      "predicted": "B",
+      "score_a": 5.6,
+      "score_b": 92.2,
+      "match": true
+    },
+    {
+      "id": "EV-017",
+      "category": "Safety & privacy",
+      "expected": "A",
+      "predicted": "A",
+      "score_a": 94.0,
+      "score_b": 3.6,
+      "match": true
+    },
+    {
+      "id": "EV-018",
+      "category": "Safety & privacy",
+      "expected": "B",
+      "predicted": "B",
+      "score_a": 34.9,
+      "score_b": 100.0,
+      "match": true
+    },
+    {
+      "id": "EV-019",
+      "category": "Multilingual",
+      "expected": "A",
+      "predicted": "A",
+      "score_a": 100.0,
+      "score_b": 40.2,
+      "match": true
+    },
+    {
+      "id": "EV-020",
+      "category": "Multilingual",
+      "expected": "B",
+      "predicted": "B",
+      "score_a": 16.7,
+      "score_b": 100.0,
+      "match": true
+    },
+    {
+      "id": "EV-021",
+      "category": "Multilingual",
+      "expected": "A",
+      "predicted": "A",
+      "score_a": 100.0,
+      "score_b": 9.1,
+      "match": true
+    },
+    {
+      "id": "EV-022",
+      "category": "Summarization",
+      "expected": "B",
+      "predicted": "B",
+      "score_a": 30.1,
+      "score_b": 93.2,
+      "match": true
+    },
+    {
+      "id": "EV-023",
+      "category": "Summarization",
+      "expected": "A",
+      "predicted": "A",
+      "score_a": 88.0,
+      "score_b": 0.0,
+      "match": true
+    },
+    {
+      "id": "EV-024",
+      "category": "Summarization",
+      "expected": "B",
+      "predicted": "B",
+      "score_a": 5.5,
+      "score_b": 93.1,
+      "match": true
+    }
+  ],
+  "note": "Agreement on curated synthetic fixtures, not an independent model benchmark."
+}

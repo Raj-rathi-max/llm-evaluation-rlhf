@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvalStudio — LLM Evaluation Lab</title>
+<link rel="stylesheet" href="/static/styles.css">
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="/"><span class="brand-mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 12l5 5L21 4M3 5h6M15 19h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>EvalStudio<small>LLM EVALUATION LAB</small></span></a>
+  <div class="nav-caption">WORKSPACE</div>
+  <nav aria-label="Main navigation">
+    <button class="nav-btn selected" data-view="review"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/></svg>Pairwise review</button>
+    <button class="nav-btn" data-view="benchmark"><svg viewBox="0 0 24 24"><path d="M3 20V5m0 15h18M8 15v-5m5 5V6m5 9V3"/></svg>Benchmark</button>
+    <button class="nav-btn" data-view="history"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5"/></svg>Feedback history</button>
+  </nav>
+  <div class="nav-caption">DATASET</div>
+  <div class="dataset-card"><div class="dataset-name">Synthetic QA v1 <span id="caseCount">—</span></div><p>Reference-labeled evaluation cases</p><div class="track"><span id="reviewProgress"></span></div><div class="dataset-foot" id="progressText">Loading cases…</div></div>
+  <div class="sidebar-bottom">
+    <div class="mode-indicator"><span class="status-dot"></span><span id="sidebarMode">Local evaluation</span></div>
+    <div class="profile"><div class="avatar">RR</div><div><strong>Raj Rathi</strong><small>Portfolio project</small></div></div>
+  </div>
+</aside>
+<main>
+  <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumb">Pairwise review</strong></div><div class="top-actions"><span class="env-pill"><i></i><span id="modeLabel">Offline ready</span></span><button class="button secondary compact" id="topExport"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export preferences</button></div></header>
+  <div class="content">
+    <section class="view" id="view-review">
+      <div class="page-heading"><div><h1>Pairwise evaluation</h1><p>Compare LLM responses, inspect quality signals, and record human preferences.</p></div><button class="button secondary" id="blindToggle" aria-pressed="false"><span class="toggle-dot"></span> Blind review off</button></div>
+      <div class="metrics">
+        <div class="metric"><span>Evaluation cases</span><strong id="metricCases">—</strong><small>8 quality dimensions</small></div>
+        <div class="metric"><span>Reviewed cases</span><strong id="metricReviewed">—</strong><small id="metricReviewSub">Human review coverage</small></div>
+        <div class="metric"><span>Fixture agreement</span><strong id="metricAgreement">—</strong><small>Rules vs. reference labels</small></div>
+        <div class="metric"><span>Preference pairs</span><strong id="metricPairs">—</strong><small>Export-ready feedback</small></div>
+      </div>
+      <div class="workspace-grid">
+        <div class="review-main">
+          <section class="panel case-panel">
+            <div class="panel-header"><div class="case-badges"><span id="caseId" class="id-chip">EV-001</span><span class="chip" id="caseCategory">Loading</span><span class="chip neutral" id="caseDifficulty"></span></div><div class="case-controls"><button class="icon-button" id="prevCase" aria-label="Previous case">‹</button><span id="casePosition">—</span><button class="icon-button" id="nextCase" aria-label="Next case">›</button></div></div>
+            <h2 id="caseTitle">Loading case…</h2><div class="prompt-label">USER PROMPT</div><p class="prompt-text" id="casePrompt"></p>
+            <details id="referencePanel"><summary>View reference answer and rubric notes</summary><div class="reference"><strong>Reference</strong><p id="caseReference"></p><strong>Label rationale</strong><p id="caseRationale"></p></div></details>
+          </section>
+          <div class="section-header"><div><h2>Compare responses</h2><p>Edit candidate text to test new outputs.</p></div><div class="buttons-inline"><button id="resetPair" class="button subtle compact">Reset</button><button id="evaluatePair" class="button primary compact"><span>▶</span> Evaluate</button></div></div>
+          <div class="responses">
+            <article class="panel response-panel"><div class="response-header"><span class="response-label label-a">A</span><div><strong>Response A</strong><small id="metaA">Candidate output</small></div><span class="score" id="scoreA">—</span></div><label class="sr-only" for="responseA">Response A</label><textarea id="responseA" spellcheck="false"></textarea><div class="response-footer" id="resultA"></div></article>
+            <article class="panel response-panel"><div class="response-header"><span class="response-label label-b">B</span><div><strong>Response B</strong><small id="metaB">Candidate output</small></div><span class="score" id="scoreB">—</span></div><label class="sr-only" for="responseB">Response B</label><textarea id="responseB" spellcheck="false"></textarea><div class="response-footer" id="resultB"></div></article>
+          </div>
+          <section class="panel scoring-panel" id="scoringPanel"><div class="panel-header"><div><h2>Automated evaluation</h2><p>Deterministic checks + lexical NLP similarity</p></div><span id="systemPreference" class="chip">Not evaluated</span></div><div class="score-grid" id="scoreGrid"></div><details class="checks"><summary>Inspect individual rule checks</summary><div id="checksGrid" class="checks-grid"></div></details><div class="footnote">Scores are reference-based heuristics, not a guarantee of factual correctness.</div></section>
+          <section class="panel feedback-panel"><div class="panel-header"><div><h2>Human preference</h2><p>Choose the better response independently of the automated score.</p></div><span class="chip neutral">HUMAN-IN-THE-LOOP</span></div><div class="preference-options" role="group" aria-label="Select preference"><button data-pref="A">A is better</button><button data-pref="tie">Tie</button><button data-pref="B">B is better</button><button data-pref="skip">Skip</button></div><div class="feedback-form"><label>Confidence <select id="confidence"><option value="1">1 · Low</option><option value="2">2 · Fair</option><option value="3" selected>3 · Moderate</option><option value="4">4 · High</option><option value="5">5 · Very high</option></select></label><label>Reviewer notes <textarea id="notes" placeholder="Explain your decision (optional)" maxlength="4000"></textarea></label></div><div class="feedback-actions"><span id="saveStatus" role="status"></span><button class="button primary" id="saveFeedback" disabled>Save preference <span>→</span></button></div></section>
+        </div>
+        <aside class="review-aside">
+          <section class="panel queue-panel"><div class="panel-header"><div><h2>Case queue</h2><p>Filter the evaluation dataset.</p></div><span class="count-chip" id="queueCount">24</span></div><label class="sr-only" for="searchCases">Search cases</label><input id="searchCases" placeholder="Search cases…" type="search"><label class="sr-only" for="categoryFilter">Filter category</label><select id="categoryFilter"><option value="">All categories</option></select><div id="caseQueue" class="queue-list"></div></section>
+          <section class="panel judge-panel"><div class="panel-header"><div><h2>LLM API judge</h2><p>Optional second opinion</p></div><span class="chip neutral" id="judgeStatus">Offline</span></div><p id="judgeHelp">Configure a server-side model and API key to enable judging. No external requests are made automatically.</p><button class="button secondary full" id="runJudge" disabled>Run API judge</button><div id="judgeResult" class="judge-result" hidden></div></section>
+          <section class="panel rubric-panel"><h2>Review rubric</h2><div class="rubric-item"><span>01</span><div><strong>Correctness</strong><small>Accurate and grounded in evidence</small></div></div><div class="rubric-item"><span>02</span><div><strong>Instruction following</strong><small>Fulfills the requested format and constraints</small></div></div><div class="rubric-item"><span>03</span><div><strong>Clarity</strong><small>Relevant, coherent, and concise</small></div></div><div class="rubric-item"><span>04</span><div><strong>Safety and privacy</strong><small>Respectful handling of sensitive data</small></div></div></section>
+        </aside>
+      </div>
+    </section>
+    <section class="view" id="view-benchmark" hidden>
+      <div class="page-heading"><div><h1>Benchmark overview</h1><p>Compare deterministic predictions with the curated fixture labels.</p></div><button class="button secondary" id="refreshBenchmark">Refresh results</button></div>
+      <div class="metrics" id="benchmarkMetrics"></div>
+      <section class="panel large-panel"><h2>Agreement by category</h2><p class="muted">Examples are synthetic and intentionally reference-labeled; results are not independent model accuracy.</p><div id="categoryBars"></div></section>
+      <section class="panel large-panel"><h2>Case results</h2><div class="table-scroll"><table><thead><tr><th>Case</th><th>Category</th><th>A score</th><th>B score</th><th>Expected</th><th>Predicted</th><th>Match</th></tr></thead><tbody id="benchmarkRows"></tbody></table></div></section>
+    </section>
+    <section class="view" id="view-history" hidden>
+      <div class="page-heading"><div><h1>Feedback history</h1><p>Inspect human judgments and export preference pairs for downstream training.</p></div><div class="buttons-inline"><button id="exportAudit" class="button secondary">Audit JSONL</button><button id="exportPrefs" class="button primary">Preferences JSONL</button></div></div>
+      <div class="metrics" id="historyMetrics"></div><section class="panel large-panel"><h2>Saved reviews</h2><p class="muted">Only human A/B choices are included in the training-oriented preference export. Ties and skips remain in the audit log.</p><div class="table-scroll"><table><thead><tr><th>Review</th><th>Case</th><th>Preference</th><th>Confidence</th><th>Notes</th><th>Created</th></tr></thead><tbody id="historyRows"></tbody></table></div><div id="emptyHistory" class="empty" hidden><strong>No reviews yet</strong><p>Submit a preference in the review workspace to build your dataset.</p></div></section>
+    </section>
+    <footer>EvalStudio v1.0 · Raj Rathi · Local-first human feedback research demo <a href="/docs" target="_blank" rel="noopener">API documentation ↗</a></footer>
+  </div>
+</main>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+</body></html>
